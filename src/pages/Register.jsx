@@ -52,6 +52,33 @@ export default function Register({
     useState(false);
 
   // ==========================================
+  // VOICE DICTATION
+  // ==========================================
+
+  const startDictation = (setterFunction) => {
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setError(
+        "Your browser does not support voice input. Try Chrome or Edge."
+      );
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-GH";
+    recognition.start();
+
+    recognition.onresult = (event) => {
+      const spokenText =
+        event.results[0][0].transcript;
+      setterFunction(spokenText);
+    };
+  };
+
+  // ==========================================
   // SUBMIT
   // ==========================================
 
@@ -391,6 +418,19 @@ export default function Register({
                     registrationSuccess
                   }
                 />
+
+                <button
+                  type="button"
+                  onClick={() => startDictation(setName)}
+                  disabled={
+                    loading ||
+                    registrationSuccess
+                  }
+                  className="shrink-0 rounded-xl bg-emerald-50 p-2 text-emerald-600 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                  title="Speak your name"
+                >
+                  🎤
+                </button>
 
               </div>
             </label>
